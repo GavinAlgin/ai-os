@@ -1,152 +1,125 @@
 import flet as ft
 
-WINDOW_WIDTH = 520
-WINDOW_HEIGHT = 140
-
 
 def main(page: ft.Page):
-    page.title = "Prompt Input"
+    page.title = "Apex Voice UI"
+    page.bgcolor = "#FFFFFF"
+    page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
+    page.vertical_alignment = ft.MainAxisAlignment.CENTER
 
-    # ── Window configuration ─────────────────────────────
-    page.window.width = WINDOW_WIDTH
-    page.window.height = WINDOW_HEIGHT
-    page.window.resizable = False
-    page.window.always_on_top = True
+    # =========================
+    # Avatar
+    # =========================
+    avatar = ft.Container(
+        width=48,
+        height=48,
+        border_radius=24,
+        gradient=ft.LinearGradient(
+            colors=["#E6D9FF", "#C6B7FF"],
+            begin=ft.Alignment(-1, -1),
+            end=ft.Alignment(1, 1),
+        ),
+    )
 
-    # Remove native title bar
-    page.window_title_bar_hidden = True
-    page.window_frameless = True
+    # =========================
+    # Text
+    # =========================
+    title = ft.Text(
+        "Hello, I am Apex, powered by\nAX-Prime technology.",
+        size=14,
+        weight=ft.FontWeight.BOLD,
+        color="#1F1F1F",
+    )
 
-    page.padding = 10
-    page.bgcolor = ft.Colors.TRANSPARENT
+    subtitle = ft.Text(
+        "I am a highly advanced AI model designed to handle complex\n"
+        "data with ease, particularly in the medical field.",
+        size=11,
+        color="#6B6B6B",
+    )
 
-    # ── Window actions ───────────────────────────────────
-    def close_window(e):
-        page.window.close()
+    text_column = ft.Column(
+        spacing=4,
+        controls=[title, subtitle],
+    )
 
-    def minimize_window(e):
-        page.window.minimized = True
+    # =========================
+    # Waveform
+    # =========================
+    waveform = ft.Row(
+        spacing=4,
+        controls=[
+            ft.Container(
+                width=3,
+                height=h,
+                bgcolor="#D8CCFF",
+                border_radius=2,
+            )
+            for h in [6, 10, 14, 8, 16, 12, 18, 10, 14, 6]
+        ],
+    )
 
-    def hide_window(e):
-        page.window.visible = False
+    # =========================
+    # Play Button (string icon)
+    # =========================
+    play_button = ft.Container(
+        width=32,
+        height=32,
+        border_radius=16,
+        bgcolor="#7C5CFF",
+        content=ft.Icon(
+            "play_arrow",   # ✅ works on all Flet versions
+            color="white",
+            size=18,
+        ),
+    )
 
-    # ── Custom title bar ─────────────────────────────────
-    title_bar = ft.Container(
-        height=36,
-        padding=ft.padding.symmetric(horizontal=8),
-        bgcolor=ft.Colors.GREY_100,
-        border_radius=ft.border_radius.only(top_left=16, top_right=16),
-        on_mouse_down=lambda e: page.window.drag(),
+    # =========================
+    # Audio Bar
+    # =========================
+    audio_bar = ft.Container(
+        padding=ft.padding.symmetric(horizontal=12, vertical=8),
+        border_radius=20,
+        bgcolor="#F4F1FF",
         content=ft.Row(
-            [
-                ft.Text("Prompt Input", size=12, weight=ft.FontWeight.W_500),
-                ft.Row(
-                    [
-                        ft.IconButton(
-                            ft.Icons.REMOVE,
-                            icon_size=16,
-                            tooltip="Minimize",
-                            on_click=minimize_window,
-                        ),
-                        ft.IconButton(
-                            ft.Icons.VISIBILITY_OFF,
-                            icon_size=16,
-                            tooltip="Hide",
-                            on_click=hide_window,
-                        ),
-                        ft.IconButton(
-                            ft.Icons.CLOSE,
-                            icon_size=16,
-                            icon_color=ft.Colors.RED_400,
-                            tooltip="Close",
-                            on_click=close_window,
-                        ),
-                    ],
-                    spacing=0,
-                ),
-            ],
             alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-        ),
-    )
-
-    # ── Messaging logic ──────────────────────────────────
-    def send_message():
-        text = prompt_input.value.strip()
-        if not text:
-            return
-
-        print("Message:", text)
-        prompt_input.value = ""
-        update_action_icon()
-        page.update()
-
-    send_button = ft.IconButton(
-        icon=ft.Icons.SEND_ROUNDED,
-        icon_color=ft.Colors.BLUE,
-        visible=False,
-        scale=0.8,
-        animate_scale=ft.Animation(200, ft.AnimationCurve.EASE_OUT),
-        on_click=lambda e: send_message(),
-    )
-
-    mic_button = ft.IconButton(
-        icon=ft.Icons.MIC_ROUNDED,
-        icon_color=ft.Colors.GREY_600,
-        scale=1.0,
-        animate_scale=ft.Animation(200, ft.AnimationCurve.EASE_OUT),
-        on_click=lambda e: print("Voice input pressed"),
-    )
-
-    def update_action_icon():
-        has_text = bool(prompt_input.value.strip())
-        mic_button.visible = not has_text
-        send_button.visible = has_text
-        mic_button.scale = 0.8 if has_text else 1.0
-        send_button.scale = 1.0 if has_text else 0.8
-
-    prompt_input = ft.TextField(
-        hint_text="Message...",
-        multiline=True,
-        min_lines=1,
-        max_lines=4,
-        border_radius=12,
-        border_color=ft.Colors.GREY_300,
-        focused_border_color=ft.Colors.BLUE,
-        content_padding=12,
-        expand=True,
-        on_change=lambda e: (update_action_icon(), page.update()),
-        on_submit=lambda e: send_message(),
-    )
-
-    input_container = ft.Container(
-        padding=8,
-        bgcolor=ft.Colors.WHITE,
-        border_radius=ft.border_radius.only(bottom_left=16, bottom_right=16),
-        content=ft.Row(
-            [
-                prompt_input,
-                ft.Stack([mic_button, send_button], width=40, height=40),
+            controls=[
+                ft.Row(
+                    spacing=10,
+                    controls=[
+                        ft.Text("0:44", size=10, color="#6B6B6B"),
+                        waveform,
+                    ],
+                ),
+                play_button,
             ],
-            vertical_alignment=ft.CrossAxisAlignment.END,
         ),
     )
 
-    # ── Root layout ──────────────────────────────────────
-    page.add(
-        ft.Container(
-            border_radius=16,
-            bgcolor=ft.Colors.WHITE,
-            shadow=ft.BoxShadow(
-                blur_radius=16,
-                color=ft.Colors.BLACK12,
-                offset=ft.Offset(0, 4),
-            ),
-            content=ft.Column(
-                spacing=0,
-                controls=[title_bar, input_container],
-            ),
-        )
+    # =========================
+    # Card
+    # =========================
+    card = ft.Container(
+        width=420,
+        padding=16,
+        border_radius=16,
+        bgcolor="#FAFAFF",
+        shadow=ft.BoxShadow(
+            blur_radius=20,
+            color="#00000010",
+            offset=ft.Offset(0, 6),
+        ),
+        content=ft.Column(
+            spacing=16,
+            controls=[
+                ft.Row(spacing=12, controls=[avatar, text_column]),
+                audio_bar,
+            ],
+        ),
     )
 
+    page.add(card)
 
-ft.run(main)
+
+if __name__ == "__main__":
+    ft.run(main)
